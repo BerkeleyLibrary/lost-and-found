@@ -35,25 +35,10 @@ RUN apt-get update -qq && \
       xz-utils && \
     rm -rf /var/lib/apt/lists
 
-# Install Node.js and Yarn from their own repositories
-
-# Add Node.js package repository (version 16 LTS release) & install Node.js
-# -- note that the Node.js setup script takes care of updating the package list
-RUN curl -fsSL https://deb.nodesource.com/setup_16.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs
-
-# Use Yarn via Corepack to avoids using repos and GPG keys
-RUN corepack enable \
-    && corepack prepare yarn@1.22.22 --activate \
-    && yarn -v
-
 # ==============================
 # Selenium testing
 
-# Workaround for https://github.com/rails/rails/issues/41828
-RUN mkdir -p /opt/app/tmp && \
-    mkdir -p /opt/app/artifacts/screenshots && \
-    ln -s ../artifacts/screenshots /opt/app/tmp/screenshots
+RUN mkdir -p /opt/app/artifacts
 
 # ==============================
 # Run configuration
@@ -93,10 +78,10 @@ FROM base AS development
 USER root
 
 # Install system packages needed to build gems with C extensions.
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
     g++ \
     make \
-    libyaml-dev
+    libyaml-dev && rm -rf /var/lib/apt/lists
 
 USER $APP_USER
 
@@ -113,8 +98,7 @@ RUN bundle install
 # re-install.
 COPY --chown=$APP_USER:$APP_USER . .
 
-RUN yarn install --frozen-lockfile && \
-    RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 SKIP_YARN_INSTALL=1 \
+RUN RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 \
         rails assets:precompile log:clear tmp:create
 
 # =============================================================================
@@ -141,5 +125,5 @@ RUN bundle install --local
 # Precompile assets and smoke-test the production image in the environment
 # used for deployment.
 RUN bundle check && \
-    RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 SKIP_YARN_INSTALL=1 \
+    RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 \
         rails assets:precompile zeitwerk:check

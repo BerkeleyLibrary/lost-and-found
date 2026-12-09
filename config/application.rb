@@ -10,7 +10,7 @@ require 'active_record/railtie'
 require 'active_storage/engine'
 require 'action_controller/railtie'
 require 'action_view/railtie'
-require 'sprockets/railtie'
+require 'propshaft'
 
 # TODO: figure out why Bundler.require() doesn't pick this up
 require 'berkeley_library/logging/railtie'

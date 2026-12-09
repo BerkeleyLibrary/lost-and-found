@@ -2,6 +2,9 @@ import Rails from '@rails/ujs'
 
 import * as ActiveStorage from '@rails/activestorage'
 
+import 'popper'
+import 'bootstrap'
+
 Rails.start()
 ActiveStorage.start()
 
