@@ -26,7 +26,7 @@ gem 'pg_search'
 gem 'propshaft'
 gem 'puma', '~> 7.2'
 gem 'puma-plugin-delayed_stop', '~> 0.1.2'
-gem 'rails', '~> 8.1.3', '>= 8.1.3.1'
+gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 gem 'typesafe_enum'
 
 group :development, :test do
