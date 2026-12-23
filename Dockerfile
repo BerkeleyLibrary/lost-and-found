@@ -86,7 +86,7 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends \
 USER $APP_USER
 
 # Use a recent version of Bundler
-RUN gem install bundler -v 4.0.15
+RUN gem install bundler -v 4.1.3
 
 # Install gems. We don't enforce the validity of the Gemfile.lock until the
 # final (production) stage.
